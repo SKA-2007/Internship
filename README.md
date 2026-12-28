@@ -1,7 +1,7 @@
-Blog System: Final Relase
+Blog System: Final Release
 ---------------------------------------------------------------------------------------------------------------------------------------
 
-A PHP & MySQL based blog with user roles (Admin, Editor, User), authentication, CRUD operations, profile management, and responsive UI.
+A PHP & MySQL-based blog with user roles (Admin, Editor, User), authentication, CRUD operations, profile management, and responsive UI.
 
 ---------------------------------------------------------------------------------------------------------------------------------------
 
@@ -23,7 +23,7 @@ Deployment (XAMPP):
 Install XAMPP and start Apache & MySQL.
 
 Extract Project:
-Copy project folder into C:/xampp/htdocs/blog.
+Copy the project folder into C:/xampp/htdocs/<folder_name>.
 
 Create Database:
 Open http://localhost/phpmyadmin/
@@ -33,7 +33,7 @@ Configure DB
 Edit config.php if your MySQL credentials differ.
 
 Login:
-Visit http://localhost/Intenship/
+Visit http://localhost/<folder_name>/
 
 ---------------------------------------------------------------------------------------------------------------------------------------
 
