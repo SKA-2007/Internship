@@ -5,7 +5,7 @@ A PHP & MySQL-based blog with user roles (Admin, Editor, User), authentication, 
 
 ---------------------------------------------------------------------------------------------------------------------------------------
 
-Features<br/>
+Key Features:<br/>
 🔑 Authentication (login with username or mobile + password)<br/>
 👤 Roles: Admin, Editor, User<br/>
 Admin: Manage all posts & users<br/>
