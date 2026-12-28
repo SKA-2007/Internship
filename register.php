@@ -1,50 +1,62 @@
 <?php
 require 'config.php';
+
 $error = "";
-$v_error = 0;
-if ($_SERVER["REQUEST_METHOD"] == "POST")
-{
+$n_error = "";
+$p_error = "";
+$username = "";
+$role = "user";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST['Username'] ?? '');
-    $name = trim($_POST['Name'] ?? '');
-    $mobile = $_POST['mobile'] ?? '';
     $password = $_POST['password'] ?? '';
-    $role = $_POST['role'] ?? '';
-    if (empty($username)){
-        $n_error = "Please Enter the Username.";
-        $v_error = 1;
+    $role = 'user'; // Prevent privilege escalation via self-registration
+
+    if ($username === "") {
+        $n_error = "Please enter the username.";
+    } elseif (mb_strlen($username) < 3) {
+        $n_error = "The username must be at least 3 characters.";
     }
-    if (empty($password)){
-        $p_error = "Please Enter the Password.";
-        $v_error = 1;
+
+    if ($password === "") {
+        $p_error = "Please enter the password.";
+    } elseif (strlen($password) < 8) {
+        $p_error = "The password must be at least 8 characters.";
     }
-    if(empty($role)) $role = 'user';
-    if ($v_error === 0){
+
+    if ($n_error === "" && $p_error === "") {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("insert into users (Username, Password, Role) values (?, ?, ?)");
-        $stmt->bind_param("sss", $username, $hash, $role);
-        if ($stmt->execute())
-        {
-            header("Location: login.php?registered=1");
-            exit;
+        $stmt = $conn->prepare("INSERT INTO users (Username, Password, Role) VALUES (?, ?, ?)");
+        if ($stmt) {
+            $stmt->bind_param("sss", $username, $hash, $role);
+            if ($stmt->execute()) {
+                $stmt->close();
+                header("Location: login.php?registered=1");
+                exit;
+            }
+            $error = "Username may already exist.";
+            $stmt->close();
+        } else {
+            $error = "Unable to register right now. Please try again.";
         }
-        else $error = "Username may already exist.";
     }
 }
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content ="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
     <style>
-    *{
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        body{
+
+        body {
             min-height: 100vh;
             background-image: url("images/BG.jpeg");
             background-repeat: no-repeat;
@@ -52,110 +64,199 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
             background-attachment: fixed;
             background-color: #25279b;
             display: flex;
-            font-family: Tahoma;
-        }
-        .container{
-            margin: auto;
-            width: 500px;
-            max-width: 90%
-        }
-        .container form{
-            width: 100%;
-            height: 100%;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
-            background: lightblue;
-            border-radius: 4px;
-            box-shadow: 0 8px 16px rgba(0,0,0,.3);
+            font-family: Tahoma, sans-serif;
         }
-        .container form h1{
-            text-align: center;
-            margin-bottom: 24px;
-            color: #222;
+
+        .container {
+            width: min(500px, 100%);
         }
-        .container form .form-control{
+
+        .container form {
             width: 100%;
-            height: 40px;
+            padding: clamp(18px, 4vw, 28px);
+            background: lightblue;
+            border-radius: 6px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .container form h1 {
+            text-align: center;
+            margin-bottom: 22px;
+            color: #222;
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .container form .form-control {
+            width: 100%;
+            min-height: 42px;
             background: cyan;
             border-radius: 4px;
             border: 1px solid black;
-            margin: 10px 0 18px 0;
-            padding: 0 10px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            color: #111;
         }
-        .container form .btn{
-            margin-left: 50%;
-            transform: translateX(-50%);
-            width: 120px;
-            height:34px;
+
+        .container form .btn {
+            display: block;
+            margin: 18px auto 12px;
+            min-width: 170px;
+            padding: 10px 20px;
             border: none;
-            outline: none;
             background: #27a327;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 1rem;
             text-transform: uppercase;
             color: white;
             border-radius: 4px;
-            transition: .3s;
+            transition: opacity 0.25s;
         }
-        .container form .btn:hover{
-            opacity: .7;
-        } 
-        .container .link{
+
+        .container form .btn:hover {
+            opacity: 0.8;
+        }
+
+        nav {
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .container .link {
             text-decoration: none;
-            color: rgba(24, 137, 250, 0.93)
-        }       
-        .text-danger{
+            color: #0b4f9c;
+            font-weight: bold;
+        }
+
+        .container .link:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            background: #ffe2e2;
             color: darkred;
-            position: relative;
-            bottom: 15px;
+            border: 1px solid darkred;
+            font-size: 0.95rem;
+        }
+
+        .text-danger {
+            display: block;
+            color: darkred;
+            font-size: 0.9rem;
+            margin-top: 5px;
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <?php if ($error): ?><div class="alert"><?= htmlspecialchars($error) ?></div><?php endif; ?>
-        <form method="POST" onsubmit="return validateForm()">
+        <form method="POST" id="registerForm" novalidate>
             <h1>Register</h1>
+
+            <?php if ($error !== ""): ?>
+                <div class="alert"><?= htmlspecialchars($error) ?></div>
+            <?php endif; ?>
+
             <div class="form-group">
-                <label>Username:</label>
-                <input type="text" class="form-control" name="Username" minlength="3" id="username" onblur="checkUser()">
-                <span class="text-danger"><?php if(!empty($n_error)) echo $n_error?></span>
-                <span class="text-danger" id="n_error"></span>
-            </div>        
-            <div class="form-group">
-                <label>Password:</label>
-                <input type="password" class="form-control" name="password" minlength="8" id="pass" onblur="checkPass()">
-                <span class="text-danger"><?php if(!empty($p_error)) echo $p_error?></span>
-                <span class="text-danger" id="p_error"></span>
+                <label for="username">Username:</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="Username"
+                    id="username"
+                    value="<?= htmlspecialchars($username) ?>"
+                    autocomplete="username"
+                    onblur="checkUser()"
+                >
+                <span class="text-danger" id="n_error"><?= htmlspecialchars($n_error) ?></span>
             </div>
+
             <div class="form-group">
-                <label>Role:</label>
-                <input type="text" class="form-control" name="role">        
+                <label for="pass">Password:</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    name="password"
+                    id="pass"
+                    autocomplete="new-password"
+                    onblur="checkPass()"
+                >
+                <span class="text-danger" id="p_error"><?= htmlspecialchars($p_error) ?></span>
             </div>
-            <button class ="btn btn-primary" type="submit" name="submit">Create Account</button>
-            <nav><a class="link" href="login.php">Already have an account? Login.</a></nav>
+
+            <div class="form-group">
+                <label for="role">Role:</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="role"
+                    id="role"
+                    value="user"
+                    readonly
+                >
+            </div>
+
+            <button class="btn" type="submit" name="submit">Create Account</button>
+
+            <nav>
+                <a class="link" href="login.php">Already have an account? Login.</a>
+            </nav>
         </form>
+
         <script>
             function checkUser() {
-                var user = document.getElementById("username").value;
-                var error = document.getElementById("n_error");
-                if (user.length < 3) {
-                    error.textContent = "The Username Must be Atleast 3 Characters.";
+                const val = document.getElementById("username").value.trim();
+                const error = document.getElementById("n_error");
+                if (val.length === 0) {
+                    error.textContent = "Please enter the username.";
+                    return false;
+                }
+                if (val.length < 3) {
+                    error.textContent = "The username must be at least 3 characters.";
                     return false;
                 }
                 error.textContent = "";
                 return true;
             }
+
             function checkPass() {
-                var user = document.getElementById("pass").value;
-                var error = document.getElementById("p_error");
-                if (user.length < 8) {
-                    error.textContent = "The Password Must be Atleast 8 Chracters.";
+                const val = document.getElementById("pass").value;
+                const error = document.getElementById("p_error");
+                if (val.length === 0) {
+                    error.textContent = "Please enter the password.";
+                    return false;
+                }
+                if (val.length < 8) {
+                    error.textContent = "The password must be at least 8 characters.";
                     return false;
                 }
                 error.textContent = "";
                 return true;
             }
+
+            document.getElementById("registerForm").addEventListener("submit", function (e) {
+                const okUser = checkUser();
+                const okPass = checkPass();
+                if (!okUser || !okPass) {
+                    e.preventDefault();
+                }
+            });
         </script>
     </div>
 </body>
